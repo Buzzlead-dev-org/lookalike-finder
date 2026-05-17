@@ -34,6 +34,15 @@ program
     (v) => parseInt(v, 10),
     25
   )
+  .option(
+    "-e, --employee-range <range>",
+    'DiscoLike employee filter as "min,max". Default biases to mid-market for AI Ark coverage. Pass "" to disable.',
+    "50,5000"
+  )
+  .option(
+    "-i, --icp-text <text>",
+    "Manual ICP statement for DiscoLike. Default: auto-extracted from seed site."
+  )
   .option("-o, --out <path>", "Output CSV path", (v) => v, "./prospects.csv")
   .option("--silent", "Suppress progress output")
   .option("--json", "Print full result as JSON to stdout instead of writing a CSV")
@@ -44,6 +53,8 @@ const opts = program.opts() as {
   mySite: string;
   targetTitle: string;
   count: number;
+  employeeRange: string;
+  icpText?: string;
   out: string;
   silent?: boolean;
   json?: boolean;
@@ -157,6 +168,8 @@ async function main() {
       mySiteUrl: opts.mySite,
       targetTitle: opts.targetTitle,
       count: opts.count,
+      employeeRange: opts.employeeRange,
+      icpText: opts.icpText,
       onProgress,
     });
 

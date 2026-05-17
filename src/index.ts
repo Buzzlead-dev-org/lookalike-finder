@@ -48,6 +48,11 @@ export interface RunOptions {
   targetTitle: string;
   /** How many lookalike companies to find. Default 25, max 100. */
   count?: number;
+  /** Employee range filter for DiscoLike as "min,max". Default "50,5000" so
+   * lookalikes have AI Ark coverage. Pass "" to disable. */
+  employeeRange?: string;
+  /** Manual ICP statement for DiscoLike. Defaults to auto-extracted ICP. */
+  icpText?: string;
   /** Optional progress callback. */
   onProgress?: (step: ProgressStep) => void;
 }
@@ -73,7 +78,7 @@ export interface RunResult {
 }
 
 export async function runLookalike(opts: RunOptions): Promise<RunResult> {
-  const { seedDomain, mySiteUrl, targetTitle, count = 25, onProgress } = opts;
+  const { seedDomain, mySiteUrl, targetTitle, count = 25, employeeRange, icpText, onProgress } = opts;
   const tick = (s: ProgressStep) => onProgress?.(s);
 
   // Step 1: Build sender company profile (from user's own site)
@@ -85,7 +90,11 @@ export async function runLookalike(opts: RunOptions): Promise<RunResult> {
   // Step 2: Find lookalike companies via DiscoLike
   tick({ kind: "lookalikes", status: "start" });
   const cappedCount = Math.max(5, Math.min(100, count));
-  const lookalikes = await findLookalikes(seedDomain, cappedCount);
+  const lookalikes = await findLookalikes(seedDomain, {
+    count: cappedCount,
+    employeeRange,
+    icpText,
+  });
   tick({ kind: "lookalikes", status: "done", data: lookalikes });
 
   // Step 3: Expand target title for AI Ark
